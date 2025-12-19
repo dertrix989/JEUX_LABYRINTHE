@@ -1,0 +1,55 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>JEUX_LABYRINTHE</RootNamespace>
+    <AssemblyName>JEUX_LABYRINTHE</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AssemblyTitle>BASE_OPEN_GL_2025</AssemblyTitle>
+    <Product>BASE_OPEN_GL_2025</Product>
+    <Copyright>Copyright ©  2024</Copyright>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <PlatformTarget>x86</PlatformTarget>
+	  <Nullable>disable</Nullable>
+	  <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="LIB\freeglut.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		<TargetPath>freeglut.dll</TargetPath>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="LIB\DevIL.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		<TargetPath>DevIL.dll</TargetPath>
+    </Content>
+    <Content Include="LIB\ILU.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		<TargetPath>ILU.dll</TargetPath>
+    </Content>
+    <Content Include="LIB\ILUT.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		<TargetPath>ILUT.dll</TargetPath>
+    </Content>
+    <Content Include="TEXTURES\Info_Texture.txt" />
+    <Content Include="TEXTURES\oeil.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="OpenGLDotNet.dll">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+ 
+  <ItemGroup>
+    <Reference Include="OpenGLDotNet">
+     </Reference>
+  </ItemGroup>
+ 
+  <ItemGroup>
+    <None Update="TEXTURES\Metal_B.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>
