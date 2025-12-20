@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <RootNamespace>JEUX_LABYRINTHE</RootNamespace>
     <AssemblyName>JEUX_LABYRINTHE</AssemblyName>
@@ -34,12 +34,12 @@
 		<TargetPath>ILUT.dll</TargetPath>
     </Content>
     <Content Include="TEXTURES\Info_Texture.txt" />
-    <Content Include="TEXTURES\oeil.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Content Include="OpenGLDotNet.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="JLV.LibGraph.Core" Version="10.25.12.12" />
   </ItemGroup>
  
   <ItemGroup>
@@ -48,7 +48,16 @@
   </ItemGroup>
  
   <ItemGroup>
-    <None Update="TEXTURES\Metal_B.png">
+    <None Update="CARTE\carte.bmp">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES\lave_block.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES\perso.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES\sol.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
   </ItemGroup>

@@ -1,5 +1,6 @@
 using System;
 using OpenGLDotNet;
+using JLV.LIBGRAPH;
 
 /*
  * Exemple de base d'une application OPENGL. Cet exemple est destiné au SIO 1B CCI de Nîmes. 
@@ -11,23 +12,192 @@ namespace JEUX_LABYRINTHE
 {
     partial class Program
     {
+        static uint id_texture_block;
+        static uint id_texture_sol;
+        static uint id_texture_perso;
 
-        // Vous pouvez mettre vos variables globales ici
-        // Vous pouvez mettre vos fonctions (méthodes statiques) ici
+        static int[,] Grille_Labyrinthe;
+        static int Largeur_block;
+        static int Hauteur_block;
+
+        static uint Couleur_Noire  = 0xFF000000;
+        static uint Couleur_Blanche = 0xFFFFFFFF;
+
+        static bool Vers_Droite = false;
+        static bool Vers_Gauche = false;
+        static bool Vers_Haut = false;
+        static bool Vers_Bas = false;
 
 
-        static uint Id_Texture_1; // Exemple : cet id contiendra l'identificateur d'une texture
+        static double Decalage_X;
+        static double Decalage_Y;
+        static double Vitesse_X;
+        static double Vitesse_Y; 
 
-        static double Angle_Sprite = 0; // Exemple : Cette variable contiendra l'angle de rotation d'un sprite
+        static int col_joueur;
+        static int ligne_joueur;
 
-        //==========================================================
-        // Cette fonction est invoquée qu'une seule fois avant que le moteur OpenGl travaille.
-        // Elle est utile pour initialiser des éléments globaux à l'application.
+        static double X;
+        static double Y;
+
+        static void Charger_Texture()
+        {   
+            // permert le chargement de toutes les divers textures présentes dans mon jeux.
+            id_texture_block = OUTILS.Charge_Texture(@"TEXTURES/lave_block.png");
+            id_texture_sol = OUTILS.Charge_Texture(@"TEXTURES/sol.png");
+            id_texture_perso = OUTILS.Charge_Texture(@"TEXTURES/perso.png");
+
+
+        }
+
+        static void Creation_Grille()
+        {
+            int[,]Map_Image = IMAGE.BMP_Vers_Grille(@"CARTE/carte.bmp");
+
+            Grille_Labyrinthe = new int[Map_Image.GetLength(0), Map_Image.GetLength(1)];
+
+            for (int ligne = 0; ligne < Grille_Labyrinthe.GetLength(1); ligne++)
+            {
+                for (int col = 0; col < Grille_Labyrinthe.GetLength(0); col++)
+                {
+                    if ((uint)Map_Image[col, ligne] == Couleur_Noire)
+                    {
+                        Grille_Labyrinthe[col, ligne] = 1;
+                    }
+
+                    if ((uint)Map_Image[col, ligne] == Couleur_Blanche)
+                    {
+                        Grille_Labyrinthe[col, ligne] = 0;
+                    }
+
+                }
+            }
+        }
+
+        static void Ajouter_Block()
+        {
+            double Y;
+            double X;
+
+            Y = 0;  
+            for (int ligne = 0; ligne < Grille_Labyrinthe.GetLength(1); ligne++)
+            {
+                X = 0;
+                for (int col = 0; col < Grille_Labyrinthe.GetLength(0); col++)
+                {
+                    if (Grille_Labyrinthe[col, ligne] == 1)
+                    {
+                        OUTILS.Affiche_Sprite(id_texture_block, X, Y, 0, 1, 1);
+                    }
+                    if (Grille_Labyrinthe[col, ligne] == 0)
+                    {
+                        OUTILS.Affiche_Sprite(id_texture_sol, X, Y, 0, 1, 1);
+                    }
+                    X += 1;
+
+
+                }
+                Y-=1;
+            }
+        }
+
+        static void Afficher_Joueur()
+        {
+            X = col_joueur  + Decalage_X;
+            Y = -(ligne_joueur) + Decalage_Y;
+
+            OUTILS.Affiche_Sprite(id_texture_perso, X, Y, 0, 1, 1);
+
+        }
+
+        static void Deplacer_Droite()
+        {   
+            if (Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 0)
+            {
+                Decalage_X += Vitesse_X;
+
+                if (Decalage_X >= 1)
+                {
+                    Decalage_X = 0;
+                    col_joueur += 1;
+                    
+                }
+            }
+
+
+        }
+
+        static void Deplacer_Gauche()
+        {
+            if (Grille_Labyrinthe[col_joueur - 1, ligne_joueur] == 0)
+            {
+                Decalage_X -= Vitesse_X;
+
+                if (Decalage_X <= -1)
+                {   
+                    
+                    Decalage_X = 0;
+                    col_joueur -= 1;
+                }
+            }
+        }
+
+        static void Deplacer_Bas()
+        {
+            if (Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 0)
+            {
+                Decalage_Y -= Vitesse_Y;
+
+                if (Decalage_Y <= -1)
+                {
+                    Decalage_Y = 0;
+                    ligne_joueur += 1;
+                }
+            }
+        }
+
+        static void Deplacer_Haut()
+        {
+            if (Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 0)
+                Decalage_Y += Vitesse_Y;
+
+            if (Decalage_Y >= 1)
+                {   
+                    Decalage_Y = 0;
+                    ligne_joueur -= 1;
+                }
+
+        }
+
+        static void Afficher_Debug()
+        {
+            for (int ligne = 0; ligne < Grille_Labyrinthe.GetLength(1); ligne++)
+            {
+                for (int col = 0; col < Grille_Labyrinthe.GetLength(0); col++)
+                {
+                    Console.Write(Grille_Labyrinthe[col, ligne]);
+                }
+                Console.WriteLine();
+            }
+            Console.WriteLine();
+            Console.WriteLine();
+        }
         static void Initialisation_Animation()
         {
-            OUTILS.Active_Reflexion(); // Remarque : Peut être desactivé pour augmenter les performances pour des GPU faibles
+            Charger_Texture();
+            Creation_Grille();
 
-            Id_Texture_1 = OUTILS.Charge_Texture(@"Textures\Metal_B.png"); // chargement en mémoire de la texture (avec transparence)
+            col_joueur = 1;
+            ligne_joueur = 1;
+
+            Vitesse_X = 0.03;
+            Vitesse_Y = 0.03;
+
+            Decalage_X = 0.0;
+            Decalage_Y = 0.0;
+
+
+
         }
 
 
@@ -38,47 +208,33 @@ namespace JEUX_LABYRINTHE
         // Le repère est au centre de l'écran (0,0,0)
         static void Afficher_Ma_Scene()
         {
-            // c'est ici que vous pouvez coder l'affichage d'une frame
+            GL.Translated(-14.5, 9.5, 0);
+            Ajouter_Block();  
+            Afficher_Joueur();
 
-            // Rappel : en début de cette fonction, le repère est en 0,0,0 qui est le centre de l'écran
+            if (Vers_Droite == true)
+            {
+                Deplacer_Droite();
+            }
 
-            //EXEMPLE :
+            if (Vers_Gauche == true)
+            {
+                Deplacer_Gauche();
+            }
 
-            FG.SolidSphere(2, 40, 40); // Demande d'affichage d'une sphere de rayon 2 et de finesse 40 40 (grande valeur => grande précision d'affichage mais grande consomation gpu)
-            GL.Translated(5, 0, 0);    // Deplacer le repère de manière relative de (5,0,0)
+            if (Vers_Bas == true)
+            {
+                Deplacer_Bas();
+            }
 
-            GL.Color3d(0.4, 0.2, 0.7); // Choix de la couleur 40% de rouge, 20% de vert, 70% bleu pour les objets qui suivent
-            FG.SolidTorus(0.25, 1, 60, 60); // Demande d'affichage d'un tore rayon 1, de section 0.25 et de finesse 60 60. 
-                                            // Puisque le repère à changé, ce tore s'affichera à 5 à droite en X de la sphère
-
-            GL.Color3d(0.2, 0.8, 0.7); // Choix de la couleur 20% de rouge, 80% de vert, 70% bleu pour les objets qui suivent
-
-            OUTILS.Affiche_Chaine("Voici un texte ...", -10, 10, 0); // Demande d'affichage d'un texte aux coordonnées (-10,10).
-                                                                     // ATTENTION, ces coordonnées sont relatives au repère. Ici le texte sera positionné en -10,10 par rapport au tore.
-                                                                     // Ce texte est affecté par le changement de couleur
-
-
-
-            OUTILS.Reinitialise_Repere(); // repositionne le repere au centre de l'écran. Le (0,0,0) est devant nous. (Nous sommes par défaut en 0,0,20) et nous regardons -Infini en Z
-
-            OUTILS.Affiche_Sprite(Id_Texture_1, -8, 0, 0, 7, 7); // Afficher la texture chargée en (-8,0)  avec une taille de 7x7
-                                                                 // ATTENTION, ces coordonnées sont relatives au repère.
-                                                                 // Ici le sprite sera positionné en (-8,0) car le repère a été réinitialisé à la position centrale
-                                                                 // La rotation autour de Z est ici de 0°
-
-
-
-            OUTILS.Affiche_Sprite(Id_Texture_1, 10, 8, Angle_Sprite, 5, 5);  // Afficher la texture chargée en (10,8),  avec une taille de 7x7. La rotation est indiquée
-
-            Angle_Sprite += 0.9; // A chaque Frame, la rotation est augmentée de 0.9°
-            Angle_Sprite %= 360.0; // Afin de contraindre la valeur de la rotation entre 0 et 360° 
-
-            GL.Color3d(1, 1, 1);// Choix de la couleur blanche pour les objets qui suivent
-                                // Cette couleur est concervée jusqu'à la prochaine Frame. Ainsi, la sphère qui est affichée au début de la fonction, sera Blanche
+            if (Vers_Haut == true)
+            {
+                Deplacer_Haut();
+            }
         }
 
 
-        //=========================================================
+        //========================================================= 
         // Cette fonction est invoquée en boucle par openGl.
         // Elle peut être utilisée pour modifier des variables globales utilisée
         // dans "Afficher_Ma_Scene"
@@ -128,8 +284,30 @@ namespace JEUX_LABYRINTHE
 
             if (P_Touche == 27) FG.LeaveMainLoop(); // 27 est le code de la touche "Echap"
                                                     // LeaveMainLoop() permet de sortir de la boucle d'analyse des events et d'affichage.
-                                                    // On retourne dans le Main() puis le programme se termine.
+            if (P_Touche == 'D')
+            {
+                Vers_Droite = true;
+            }                                         // On retourne dans le Main() puis le programme se termine.
+            
+            if (P_Touche == 'Q')
+            {
+                Vers_Gauche = true;
+            }
 
+            if (P_Touche == 'S')
+            {
+                Vers_Bas = true;
+            }
+
+            if (P_Touche == 'Z')
+            {
+                Vers_Haut = true;
+            }
+
+            if (P_Touche == 'A')
+            {
+                Afficher_Debug();
+            }
 
             //fortement recommandé
             FG.PostRedisplay(); // Pour demander de réafficher une Frame afin de tenir compte des modifications
@@ -143,7 +321,25 @@ namespace JEUX_LABYRINTHE
         // P_X et P_Y contiennent les coordonnées de la souris quand on relache sur une touche
         static void Gestion_Clavier_Relache(byte P_Touche, int P_X, int P_Y)
         {
+            if (P_Touche == 'D')
+            {
+                Vers_Droite = false;
+            }
 
+            if (P_Touche == 'Q') {
+
+                Vers_Gauche = false;
+            }
+
+            if (P_Touche == 'S')
+            {
+                Vers_Bas = false;
+            }
+
+            if (P_Touche == 'Z')
+            {
+                Vers_Haut = false; 
+            }
 
             // FG.PostRedisplay(); // Pour demander de réafficher une Frame afin de tenir compte des modifications
         }
