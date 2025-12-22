@@ -54,7 +54,16 @@
     <None Update="TEXTURES\lave_block.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Update="TEXTURES\perso.png">
+    <None Update="TEXTURES\perso1.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES\perso1_inversé.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES\perso2.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES\perso2_Inversé.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TEXTURES\piece.png">

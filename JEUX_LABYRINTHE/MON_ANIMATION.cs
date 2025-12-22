@@ -17,10 +17,18 @@ namespace JEUX_LABYRINTHE
     {
         static uint id_texture_block;
         static uint id_texture_sol;
-        static uint id_texture_perso;
+        static uint id_texture_perso1;
+        static uint id_texture_perso1V2;
+        static uint id_texture_perso1_Inversé;
+        static uint id_texture_perso2;
+        static uint id_texture_perso2_Inversé;
+
+
+
         static uint id_texture_piece;
 
         static int[,] Grille_Labyrinthe;
+        static int[,] Grille_Perso_Inversé;
 
         static uint Couleur_Noire  = 0xFF000000;
         static uint Couleur_Blanche = 0xFFFFFFFF;
@@ -59,6 +67,8 @@ namespace JEUX_LABYRINTHE
 
         static bool Mouvement_Piece = true;
 
+        static bool Position_Gauche = false;
+        static bool Position_Droite = false;
 
 
 
@@ -67,8 +77,14 @@ namespace JEUX_LABYRINTHE
             // permert le chargement de toutes les divers textures présentes dans mon jeux.
             id_texture_block = OUTILS.Charge_Texture(@"TEXTURES/lave_block.png");
             id_texture_sol = OUTILS.Charge_Texture(@"TEXTURES/sol.png");
-            id_texture_perso = OUTILS.Charge_Texture(@"TEXTURES/perso.png");
+
+            id_texture_perso1 = OUTILS.Charge_Texture(@"TEXTURES/perso1.png");
+            id_texture_perso1V2 = OUTILS.Charge_Texture(@"TEXTURES/perso1.png");
+            id_texture_perso1_Inversé = OUTILS.Charge_Texture(@"TEXTURES/perso1_inversé.png");
+            id_texture_perso2 = OUTILS.Charge_Texture(@"TEXTURES/perso2.png");
             id_texture_piece = OUTILS.Charge_Texture(@"TEXTURES/piece.png");
+            id_texture_perso2_Inversé = OUTILS.Charge_Texture(@"TEXTURES/perso2_Inversé.png");
+
 
 
         }
@@ -164,7 +180,7 @@ namespace JEUX_LABYRINTHE
         {
             X = col_joueur  + Decalage_X;
             Y = -(ligne_joueur) + Decalage_Y;
-            OUTILS.Affiche_Sprite(id_texture_perso, X, Y, 0, 1, 1);
+            OUTILS.Affiche_Sprite(id_texture_perso1, X, Y, 0, 1, 1);
 
         }
 
@@ -317,8 +333,49 @@ namespace JEUX_LABYRINTHE
             }
         }
 
+        static void Retourner_Perso()
+        {
+            id_texture_perso1 = id_texture_perso1_Inversé;
 
 
+        }
+
+        static void Retourner_PersoV2()
+        {
+            id_texture_perso1 = id_texture_perso1V2;
+        }
+
+        static void Animation_Gauche()
+        {
+            if ((col_joueur + ligne_joueur) % 2 == 0)
+            {
+                id_texture_perso1 = id_texture_perso1_Inversé;
+            }
+
+            else
+            {
+                id_texture_perso1 = id_texture_perso2_Inversé;
+            }
+
+
+
+        }
+
+        static void Animation_Droite()
+        {
+            if ((col_joueur + ligne_joueur) % 2 == 0)
+            {
+                id_texture_perso1 = id_texture_perso1V2;
+            }
+
+            else
+            {
+                id_texture_perso1 = id_texture_perso2;
+            }
+
+
+
+        }
 
         static void Initialisation_Animation()
         {
@@ -336,8 +393,6 @@ namespace JEUX_LABYRINTHE
             Decalage_Y = 0.0;
 
 
-
-
         }
 
 
@@ -352,7 +407,6 @@ namespace JEUX_LABYRINTHE
             Ajouter_Block();  
             Afficher_Joueur();
             Animation_Piece();
-
             if (Vers_Droite == true)
             {   
                 Deplacer_Droite();
@@ -373,6 +427,15 @@ namespace JEUX_LABYRINTHE
                 Deplacer_Bas();
             }
 
+            if (Position_Gauche == true)
+            {
+                Animation_Gauche();
+            }
+
+            if (Position_Droite == true)
+            {
+                Animation_Droite();
+            }
 
 
         }
@@ -431,19 +494,25 @@ namespace JEUX_LABYRINTHE
 
             if (P_Touche == 'A')
             {
-                Afficher_Debug();
+                Console.WriteLine(col_joueur);
+                Console.WriteLine(ligne_joueur);
             }
 
             if (P_Touche == 'D' || P_Touche == 'd')
             {   
                     
                 Vers_Droite = true;
+                Position_Droite = true;
+                Retourner_PersoV2();
+                
 
             }
 
             if (P_Touche == 'Q' || P_Touche == 'q')
             {
                 Vers_Gauche = true;
+                Position_Gauche = true;
+                Retourner_Perso();
             }
 
             if (P_Touche == 'Z' || P_Touche == 'z')
@@ -473,11 +542,13 @@ namespace JEUX_LABYRINTHE
             if (P_Touche == 'D' || P_Touche == 'd')
             {
                     Vers_Droite = false;
+                Position_Droite = false;
             }
 
             if (P_Touche == 'Q' || P_Touche == 'q')
             {
                 Vers_Gauche = false;
+                Position_Gauche = false;
             }
 
             if (P_Touche == 'Z' || P_Touche == 'z')
