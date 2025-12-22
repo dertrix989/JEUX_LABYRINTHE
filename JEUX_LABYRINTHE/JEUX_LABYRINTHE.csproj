@@ -57,6 +57,9 @@
     <None Update="TEXTURES\perso.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TEXTURES\piece.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TEXTURES\sol.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

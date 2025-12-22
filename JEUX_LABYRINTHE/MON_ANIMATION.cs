@@ -1,6 +1,9 @@
 using System;
 using OpenGLDotNet;
 using JLV.LIBGRAPH;
+using System.Net.Sockets;
+using System.Diagnostics;
+using System.Numerics;
 
 /*
  * Exemple de base d'une application OPENGL. Cet exemple est destiné au SIO 1B CCI de Nîmes. 
@@ -15,19 +18,15 @@ namespace JEUX_LABYRINTHE
         static uint id_texture_block;
         static uint id_texture_sol;
         static uint id_texture_perso;
+        static uint id_texture_piece;
 
         static int[,] Grille_Labyrinthe;
-        static int Largeur_block;
-        static int Hauteur_block;
 
         static uint Couleur_Noire  = 0xFF000000;
         static uint Couleur_Blanche = 0xFFFFFFFF;
-
-        static bool Vers_Droite = false;
-        static bool Vers_Gauche = false;
-        static bool Vers_Haut = false;
-        static bool Vers_Bas = false;
-
+        static uint Couleur_Postion_Depart = 0xFF101863;
+        static uint Couleur_Piece = 0xFFADA600;
+        static uint Couleur_Zone_Bloquée = 0xFF08AE00;
 
         static double Decalage_X;
         static double Decalage_Y;
@@ -40,12 +39,36 @@ namespace JEUX_LABYRINTHE
         static double X;
         static double Y;
 
+        static bool Vers_Droite;
+        static bool Vers_Gauche;
+        static bool Vers_Haut;
+        static bool Vers_Bas;
+
+
+
+        static Random Generateur = new Random();
+
+        static int col_depart_random;
+        static int ligne_depart_random;
+
+        static int col_piece_random;
+        static int ligne_piece_random;
+
+        static double Largeur_Piece = 0;
+        static double Hauteur_Piece = 0;
+
+        static bool Mouvement_Piece = true;
+
+
+
+
         static void Charger_Texture()
         {   
             // permert le chargement de toutes les divers textures présentes dans mon jeux.
             id_texture_block = OUTILS.Charge_Texture(@"TEXTURES/lave_block.png");
             id_texture_sol = OUTILS.Charge_Texture(@"TEXTURES/sol.png");
             id_texture_perso = OUTILS.Charge_Texture(@"TEXTURES/perso.png");
+            id_texture_piece = OUTILS.Charge_Texture(@"TEXTURES/piece.png");
 
 
         }
@@ -70,6 +93,24 @@ namespace JEUX_LABYRINTHE
                         Grille_Labyrinthe[col, ligne] = 0;
                     }
 
+
+                    if ((uint)Map_Image[col, ligne] == Couleur_Postion_Depart)
+                    {
+                        Grille_Labyrinthe[col, ligne] = 2;
+                    }
+
+                    if ((uint)Map_Image[col, ligne] == Couleur_Piece)
+                    {
+                        Grille_Labyrinthe[col, ligne] = 3;
+                    }
+
+                    if ((uint)Map_Image[col, ligne] == Couleur_Zone_Bloquée)
+                    {
+                        Grille_Labyrinthe[col, ligne] = -1;
+                    }
+
+
+
                 }
             }
         }
@@ -93,6 +134,24 @@ namespace JEUX_LABYRINTHE
                     {
                         OUTILS.Affiche_Sprite(id_texture_sol, X, Y, 0, 1, 1);
                     }
+
+                    if (Grille_Labyrinthe[col, ligne] == 2)
+                    {
+                        OUTILS.Affiche_Sprite(id_texture_sol, X, Y, 0, 1, 1);
+                    }
+
+                    if (Grille_Labyrinthe[col, ligne] == 3)
+                    {
+                        OUTILS.Affiche_Sprite(id_texture_sol, X, Y, 0, 1, 1);
+                        OUTILS.Affiche_Sprite(id_texture_piece, X, Y, 0, Largeur_Piece, Hauteur_Piece);
+                    }
+
+                    if (Grille_Labyrinthe[col, ligne] == -1)
+                    {
+                        OUTILS.Affiche_Sprite(id_texture_sol, X, Y, 0, 1, 1);
+                    }
+
+
                     X += 1;
 
 
@@ -105,69 +164,10 @@ namespace JEUX_LABYRINTHE
         {
             X = col_joueur  + Decalage_X;
             Y = -(ligne_joueur) + Decalage_Y;
-
             OUTILS.Affiche_Sprite(id_texture_perso, X, Y, 0, 1, 1);
 
         }
 
-        static void Deplacer_Droite()
-        {   
-            if (Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 0)
-            {
-                Decalage_X += Vitesse_X;
-
-                if (Decalage_X >= 1)
-                {
-                    Decalage_X = 0;
-                    col_joueur += 1;
-                    
-                }
-            }
-
-
-        }
-
-        static void Deplacer_Gauche()
-        {
-            if (Grille_Labyrinthe[col_joueur - 1, ligne_joueur] == 0)
-            {
-                Decalage_X -= Vitesse_X;
-
-                if (Decalage_X <= -1)
-                {   
-                    
-                    Decalage_X = 0;
-                    col_joueur -= 1;
-                }
-            }
-        }
-
-        static void Deplacer_Bas()
-        {
-            if (Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 0)
-            {
-                Decalage_Y -= Vitesse_Y;
-
-                if (Decalage_Y <= -1)
-                {
-                    Decalage_Y = 0;
-                    ligne_joueur += 1;
-                }
-            }
-        }
-
-        static void Deplacer_Haut()
-        {
-            if (Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 0)
-                Decalage_Y += Vitesse_Y;
-
-            if (Decalage_Y >= 1)
-                {   
-                    Decalage_Y = 0;
-                    ligne_joueur -= 1;
-                }
-
-        }
 
         static void Afficher_Debug()
         {
@@ -182,19 +182,159 @@ namespace JEUX_LABYRINTHE
             Console.WriteLine();
             Console.WriteLine();
         }
+
+
+        static void Deplacer_Droite()
+        {   
+            
+            if (Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 0 || Grille_Labyrinthe[col_joueur + 1, ligne_joueur ] == 2
+                || Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 3)
+            {             
+                Decalage_X += Vitesse_X;
+
+                if (Decalage_X > 1)
+                {   
+
+                    Decalage_X = 0;
+                    col_joueur += 1;
+                }
+
+              
+            }
+        }
+
+        static void Deplacer_Gauche()
+        {
+            if (Grille_Labyrinthe[col_joueur -1, ligne_joueur] == 0 || Grille_Labyrinthe[col_joueur - 1, ligne_joueur] == 2
+                || Grille_Labyrinthe[col_joueur - 1, ligne_joueur] == 3)
+            {
+                Decalage_X -= Vitesse_X;
+
+                if (Decalage_X < -1)
+                {
+                    Decalage_X = 0;
+                    col_joueur -= 1;
+                }
+
+            }
+        }
+
+        static void Deplacer_Haut()
+        {
+            if (Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 0 || Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 2
+                || Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 3)
+            {
+                Decalage_Y+= Vitesse_Y;
+
+
+                if (Decalage_Y > 1)
+                {
+                    Decalage_Y = 0;
+                    ligne_joueur -= 1;
+                }
+            }
+        }
+
+        static void Deplacer_Bas()
+        {
+            if (Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 0 || Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 2
+                || Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 3)
+            {
+                Decalage_Y -= Vitesse_Y;
+
+                if (Decalage_Y < -1)
+                {
+                    Decalage_Y = 0;
+                    ligne_joueur += 1;
+                }
+            }
+        }
+
+        static void Generer_Position_Depart_Random()
+        {
+
+            do
+            {
+                col_depart_random = Generateur.Next() % (28 - 1 + 1) + 1;
+                ligne_depart_random = Generateur.Next() % (18 - 3 + 1) + 3;
+            } while (Grille_Labyrinthe[col_depart_random, ligne_depart_random] != 2);
+
+        }
+
+
+        static void Generer_Piece()
+        {   
+
+            for (int compteur  = 0; compteur < 10; compteur++)
+            {
+                do
+                {
+                    col_piece_random = Generateur.Next() % 29;
+                    ligne_piece_random = Generateur.Next() % 19;
+                } while (Grille_Labyrinthe[col_piece_random, ligne_piece_random] != 0);
+
+                Grille_Labyrinthe[col_piece_random, ligne_piece_random] = 3;
+
+            }
+
+        }
+
+        static void Animation_Piece()
+        {
+            if (Mouvement_Piece == true)
+            {
+                Hauteur_Piece += 0.006;
+                Largeur_Piece += 0.006;
+
+                if (Hauteur_Piece > 1 || Largeur_Piece > 1)
+                {
+                    Hauteur_Piece = 1;
+                    Largeur_Piece = 1;
+
+                }
+            }
+            if (Hauteur_Piece == 1 || Largeur_Piece == 1)
+            {
+                Mouvement_Piece = false;
+
+            }
+
+            if (Mouvement_Piece == false)
+            {
+                Hauteur_Piece -= 0.006;
+                Largeur_Piece -= 0.006;
+
+                if (Hauteur_Piece < 0.1 || Largeur_Piece < 0.1)
+                {
+                    Hauteur_Piece = 0.1;
+                    Largeur_Piece = 0.1;
+                }
+            }
+
+            if (Hauteur_Piece == 0.1 || Largeur_Piece == 0.1)
+            {
+                Mouvement_Piece = true;
+            }
+        }
+
+
+
+
         static void Initialisation_Animation()
         {
             Charger_Texture();
             Creation_Grille();
-
-            col_joueur = 1;
-            ligne_joueur = 1;
+            Generer_Position_Depart_Random();
+            Generer_Piece();
+            col_joueur = col_depart_random;
+            ligne_joueur = ligne_depart_random;
 
             Vitesse_X = 0.03;
             Vitesse_Y = 0.03;
 
             Decalage_X = 0.0;
             Decalage_Y = 0.0;
+
 
 
 
@@ -211,9 +351,10 @@ namespace JEUX_LABYRINTHE
             GL.Translated(-14.5, 9.5, 0);
             Ajouter_Block();  
             Afficher_Joueur();
+            Animation_Piece();
 
             if (Vers_Droite == true)
-            {
+            {   
                 Deplacer_Droite();
             }
 
@@ -222,15 +363,18 @@ namespace JEUX_LABYRINTHE
                 Deplacer_Gauche();
             }
 
+            if (Vers_Haut == true)
+            {
+                Deplacer_Haut();
+            }
+
             if (Vers_Bas == true)
             {
                 Deplacer_Bas();
             }
 
-            if (Vers_Haut == true)
-            {
-                Deplacer_Haut();
-            }
+
+
         }
 
 
@@ -283,31 +427,35 @@ namespace JEUX_LABYRINTHE
         {
 
             if (P_Touche == 27) FG.LeaveMainLoop(); // 27 est le code de la touche "Echap"
-                                                    // LeaveMainLoop() permet de sortir de la boucle d'analyse des events et d'affichage.
-            if (P_Touche == 'D')
-            {
-                Vers_Droite = true;
-            }                                         // On retourne dans le Main() puis le programme se termine.
-            
-            if (P_Touche == 'Q')
-            {
-                Vers_Gauche = true;
-            }
-
-            if (P_Touche == 'S')
-            {
-                Vers_Bas = true;
-            }
-
-            if (P_Touche == 'Z')
-            {
-                Vers_Haut = true;
-            }
+             
 
             if (P_Touche == 'A')
             {
                 Afficher_Debug();
             }
+
+            if (P_Touche == 'D' || P_Touche == 'd')
+            {   
+                    
+                Vers_Droite = true;
+
+            }
+
+            if (P_Touche == 'Q' || P_Touche == 'q')
+            {
+                Vers_Gauche = true;
+            }
+
+            if (P_Touche == 'Z' || P_Touche == 'z')
+            {
+                Vers_Haut = true;
+            }
+
+            if (P_Touche == 'S' || P_Touche == 's')
+            {
+                Vers_Bas = true;
+            }
+
 
             //fortement recommandé
             FG.PostRedisplay(); // Pour demander de réafficher une Frame afin de tenir compte des modifications
@@ -321,24 +469,25 @@ namespace JEUX_LABYRINTHE
         // P_X et P_Y contiennent les coordonnées de la souris quand on relache sur une touche
         static void Gestion_Clavier_Relache(byte P_Touche, int P_X, int P_Y)
         {
-            if (P_Touche == 'D')
+
+            if (P_Touche == 'D' || P_Touche == 'd')
             {
-                Vers_Droite = false;
+                    Vers_Droite = false;
             }
 
-            if (P_Touche == 'Q') {
-
+            if (P_Touche == 'Q' || P_Touche == 'q')
+            {
                 Vers_Gauche = false;
             }
 
-            if (P_Touche == 'S')
+            if (P_Touche == 'Z' || P_Touche == 'z')
             {
-                Vers_Bas = false;
+                Vers_Haut = false;
             }
 
-            if (P_Touche == 'Z')
+            if (P_Touche == 'S' || P_Touche == 's')
             {
-                Vers_Haut = false; 
+                Vers_Bas = false;
             }
 
             // FG.PostRedisplay(); // Pour demander de réafficher une Frame afin de tenir compte des modifications
