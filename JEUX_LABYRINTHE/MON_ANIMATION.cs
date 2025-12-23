@@ -23,7 +23,10 @@ namespace JEUX_LABYRINTHE
         static uint id_texture_perso2;
         static uint id_texture_perso2_Inversé;
 
-
+        static uint id_texture_tire2;
+        static uint id_texture_tire2_Inversé;
+        static uint id_texture_enemie;
+        static uint id_texture_enemie_Inversé;
 
         static uint id_texture_piece;
 
@@ -70,6 +73,14 @@ namespace JEUX_LABYRINTHE
         static bool Position_Gauche = false;
         static bool Position_Droite = false;
 
+        static bool Detection_tire = false;
+
+        static uint Couleur_Enemie = 0xFFEF2421;
+
+        static int col_enemie_random;
+        static int ligne_enemie_random;
+
+
 
 
         static void Charger_Texture()
@@ -85,6 +96,12 @@ namespace JEUX_LABYRINTHE
             id_texture_piece = OUTILS.Charge_Texture(@"TEXTURES/piece.png");
             id_texture_perso2_Inversé = OUTILS.Charge_Texture(@"TEXTURES/perso2_Inversé.png");
 
+            id_texture_tire2 = OUTILS.Charge_Texture(@"TEXTURES/tire2.png");
+
+            id_texture_tire2_Inversé = OUTILS.Charge_Texture(@"TEXTURES/tire2_Inversé.png");
+
+            id_texture_enemie = OUTILS.Charge_Texture(@"TEXTURES/enemie.png");
+            id_texture_enemie_Inversé = OUTILS.Charge_Texture(@"TEXTURES/enemie_Inversé.png");
 
 
         }
@@ -126,6 +143,13 @@ namespace JEUX_LABYRINTHE
                     }
 
 
+                    if ((uint)Map_Image[col, ligne] == Couleur_Enemie)
+                    {
+                        Grille_Labyrinthe[col, ligne] = 9;
+                    }
+
+
+
 
                 }
             }
@@ -165,6 +189,12 @@ namespace JEUX_LABYRINTHE
                     if (Grille_Labyrinthe[col, ligne] == -1)
                     {
                         OUTILS.Affiche_Sprite(id_texture_sol, X, Y, 0, 1, 1);
+                    }
+
+                    if (Grille_Labyrinthe[col, ligne] == 9)
+                    {
+                        OUTILS.Affiche_Sprite(id_texture_sol, X, Y, 0, 1, 1);
+                        OUTILS.Affiche_Sprite(id_texture_enemie, X, Y, 0, 1, 1);
                     }
 
 
@@ -281,7 +311,7 @@ namespace JEUX_LABYRINTHE
         static void Generer_Piece()
         {   
 
-            for (int compteur  = 0; compteur < 10; compteur++)
+            for (int compteur  = 0; compteur < 20; compteur++)
             {
                 do
                 {
@@ -377,12 +407,46 @@ namespace JEUX_LABYRINTHE
 
         }
 
+        static void Tirer()
+        {
+
+            if (id_texture_perso1 == id_texture_perso1V2 || id_texture_perso1 == id_texture_perso2)
+            {
+
+                OUTILS.Affiche_Sprite(id_texture_tire2, X+1, Y, 0, 1, 1);
+            }
+
+            if (id_texture_perso1 == id_texture_perso1_Inversé || id_texture_perso1 ==  id_texture_perso2_Inversé)
+            {
+
+                OUTILS.Affiche_Sprite(id_texture_tire2_Inversé, X-1,Y, 0, 1, 1);
+            }
+        }
+
+        static void Generer_Enemie_Aleatoire()
+        {   
+
+            for (int compteur = 0; compteur < 15; compteur++)
+            {
+                do
+                {
+                    col_enemie_random = Generateur.Next() % 29;
+                    ligne_enemie_random = Generateur.Next() % 19;
+                } while (Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] != 0);
+                Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] = 9;
+
+            }
+
+
+        }
+
         static void Initialisation_Animation()
         {
             Charger_Texture();
             Creation_Grille();
             Generer_Position_Depart_Random();
             Generer_Piece();
+            Generer_Enemie_Aleatoire();
             col_joueur = col_depart_random;
             ligne_joueur = ligne_depart_random;
 
@@ -391,7 +455,7 @@ namespace JEUX_LABYRINTHE
 
             Decalage_X = 0.0;
             Decalage_Y = 0.0;
-
+            
 
         }
 
@@ -435,6 +499,11 @@ namespace JEUX_LABYRINTHE
             if (Position_Droite == true)
             {
                 Animation_Droite();
+            }
+
+            if (Detection_tire == true)
+            {
+                Tirer();
             }
 
 
@@ -498,9 +567,14 @@ namespace JEUX_LABYRINTHE
                 Console.WriteLine(ligne_joueur);
             }
 
+            if (P_Touche == 'E' || P_Touche == 'e')
+            {
+                Detection_tire = true;
+            }
+
             if (P_Touche == 'D' || P_Touche == 'd')
             {   
-                    
+                 
                 Vers_Droite = true;
                 Position_Droite = true;
                 Retourner_PersoV2();
@@ -512,18 +586,39 @@ namespace JEUX_LABYRINTHE
             {
                 Vers_Gauche = true;
                 Position_Gauche = true;
+
                 Retourner_Perso();
             }
 
             if (P_Touche == 'Z' || P_Touche == 'z')
             {
                 Vers_Haut = true;
+
+                if (id_texture_perso1 == id_texture_perso1V2 || id_texture_perso1 == id_texture_perso2)
+                {
+                    Position_Droite = true;
+                }
+
+                if (id_texture_perso1 == id_texture_perso1_Inversé || id_texture_perso1 == id_texture_perso2_Inversé)
+                {
+                    Position_Gauche = true;
+                }
             }
 
             if (P_Touche == 'S' || P_Touche == 's')
             {
                 Vers_Bas = true;
+                if (id_texture_perso1 == id_texture_perso1V2 || id_texture_perso1 == id_texture_perso2)
+                {
+                    Position_Droite = true;
+                }
+
+                if (id_texture_perso1 == id_texture_perso1_Inversé || id_texture_perso1 == id_texture_perso2_Inversé)
+                {
+                    Position_Gauche = true;
+                }
             }
+            
 
 
             //fortement recommandé
@@ -537,7 +632,12 @@ namespace JEUX_LABYRINTHE
         // P_Touche contient le code de la touche,
         // P_X et P_Y contiennent les coordonnées de la souris quand on relache sur une touche
         static void Gestion_Clavier_Relache(byte P_Touche, int P_X, int P_Y)
-        {
+        {   
+
+            if (P_Touche == 'E' || P_Touche == 'e')
+            {
+                Detection_tire = false;
+            }
 
             if (P_Touche == 'D' || P_Touche == 'd')
             {
@@ -554,11 +654,30 @@ namespace JEUX_LABYRINTHE
             if (P_Touche == 'Z' || P_Touche == 'z')
             {
                 Vers_Haut = false;
+                if (id_texture_perso1 == id_texture_perso1V2 || id_texture_perso1 == id_texture_perso2)
+                {
+                    Position_Droite = false;
+                }
+
+                if (id_texture_perso1 == id_texture_perso1_Inversé || id_texture_perso1 == id_texture_perso2_Inversé)
+                {
+                    Position_Gauche = false;
+                }
             }
 
             if (P_Touche == 'S' || P_Touche == 's')
             {
                 Vers_Bas = false;
+               
+                if (id_texture_perso1 == id_texture_perso1V2 || id_texture_perso1 == id_texture_perso2)
+                {
+                    Position_Droite = false;
+                }
+
+                if (id_texture_perso1 == id_texture_perso1_Inversé || id_texture_perso1 == id_texture_perso2_Inversé)
+                {
+                    Position_Gauche = false;
+                }
             }
 
             // FG.PostRedisplay(); // Pour demander de réafficher une Frame afin de tenir compte des modifications
@@ -610,7 +729,6 @@ namespace JEUX_LABYRINTHE
         // Les coordonnées de la souris ont dans P_X et P_Y
         static void Gestion_Souris_Clique(int P_X, int P_Y)
         {
-
             // FG.PostRedisplay(); // Pour demander de réafficher une Frame afin de tenir compte des modifications
         }
     }
