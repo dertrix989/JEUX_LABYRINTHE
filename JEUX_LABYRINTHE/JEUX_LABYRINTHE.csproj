@@ -15,6 +15,9 @@
 	  <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
+    <None Remove="TEXTURES - Copier\Info_Texture.txt" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Include="LIB\freeglut.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		<TargetPath>freeglut.dll</TargetPath>
@@ -33,6 +36,7 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		<TargetPath>ILUT.dll</TargetPath>
     </Content>
+    <Content Include="TEXTURES - Copier\Info_Texture.txt" />
     <Content Include="TEXTURES\Info_Texture.txt" />
     <Content Include="OpenGLDotNet.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -51,10 +55,55 @@
     <None Update="CARTE\carte.bmp">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TEXTURES - Copier\enemie.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES - Copier\enemie_Inversé.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES - Copier\lave_block.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES - Copier\perso1.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES - Copier\perso1_inversé.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES - Copier\perso2.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES - Copier\perso2_Inversé.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES - Copier\piece.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES - Copier\sol.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES - Copier\tire1.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES - Copier\tire2.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES - Copier\tire2_Inversé.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES\block_Arbre.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES\block_Arbre_2.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TEXTURES\enemie.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TEXTURES\enemie_Inversé.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="TEXTURES\enemie_mort.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="TEXTURES\lave_block.png">
