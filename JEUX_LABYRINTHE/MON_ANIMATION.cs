@@ -33,6 +33,9 @@ namespace JEUX_LABYRINTHE
         static uint id_texture_enemieV2;
         static uint id_texture_enemie_Inversé;
 
+        static uint id_texture_tire_enemie;
+        static uint id_texture_tire_enemie_inversé;
+
         static uint id_texture_piece;
 
         static int[,] Grille_Labyrinthe;
@@ -44,6 +47,7 @@ namespace JEUX_LABYRINTHE
         static uint Couleur_Postion_Depart = 0xFF101863;
         static uint Couleur_Piece = 0xFFADA600;
         static uint Couleur_Zone_Bloquée = 0xFF08AE00;
+        static uint Couleur_Zone_Enemie_Non_Autorisé = 0xFF840C94;
 
         static double Decalage_X;
         static double Decalage_Y;
@@ -87,6 +91,7 @@ namespace JEUX_LABYRINTHE
         static int ligne_enemie_random;
         static int ligne_Cible;
 
+        static Stopwatch Chrono_Tire = new Stopwatch();
 
 
 
@@ -112,6 +117,9 @@ namespace JEUX_LABYRINTHE
             id_texture_enemieV2 = OUTILS.Charge_Texture(@"TEXTURES/enemie.png");
             id_texture_enemie_Inversé = OUTILS.Charge_Texture(@"TEXTURES/enemie_Inversé.png");
             id_texture_enemie_mort = OUTILS.Charge_Texture(@"TEXTURES/enemie_mort.png");
+
+            id_texture_tire_enemie = OUTILS.Charge_Texture(@"TEXTURES/tire_enemie.png");
+            id_texture_tire_enemie_inversé = OUTILS.Charge_Texture(@"TEXTURES/tire_enemie_Inversé.png");
 
 
         }
@@ -162,6 +170,13 @@ namespace JEUX_LABYRINTHE
                     {
                         Grille_Labyrinthe[col, ligne] = 9;
                     }
+
+
+                    if ((uint)Map_Image[col, ligne] == Couleur_Zone_Enemie_Non_Autorisé)
+                    {
+                        Grille_Labyrinthe[col, ligne] = 99;
+                    }
+
 
 
                 }
@@ -230,6 +245,26 @@ namespace JEUX_LABYRINTHE
                         OUTILS.Affiche_Sprite(id_texture_enemie_mort, X, Y, 0, 1, 1);
                     }
 
+                    if (Grille_Labyrinthe[col, ligne] == 13)
+                    {
+                        OUTILS.Affiche_Sprite(id_texture_sol, X, Y, 0, 1, 1);
+                        OUTILS.Affiche_Sprite(id_texture_perso1, X, Y, 0, 1, 1);
+                        OUTILS.Affiche_Sprite(id_texture_tire_enemie_inversé, X, Y, 0, 0.8, 0.8);
+
+                    }
+
+                    if (Grille_Labyrinthe[col, ligne] == 14)
+                    {   
+                        OUTILS.Affiche_Sprite(id_texture_sol, X, Y, 0, 1, 1);
+                        OUTILS.Affiche_Sprite(id_texture_tire_enemie_inversé, X, Y, 0, 0.8, 0.8);
+                    }
+
+                    if (Grille_Labyrinthe[col, ligne] == 99)
+                    {
+                        OUTILS.Affiche_Sprite(id_texture_sol, X, Y, 0, 1, 1);
+                    }
+
+
 
                     X += 1;
 
@@ -267,7 +302,8 @@ namespace JEUX_LABYRINTHE
         {   
             
             if (Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 0 || Grille_Labyrinthe[col_joueur + 1, ligne_joueur ] == 2
-                || Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 3 || Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 12)
+                || Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 3
+                || Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 99)
             {             
                 Decalage_X += Vitesse_X;
 
@@ -285,7 +321,8 @@ namespace JEUX_LABYRINTHE
         static void Deplacer_Gauche()
         {
             if (Grille_Labyrinthe[col_joueur -1, ligne_joueur] == 0 || Grille_Labyrinthe[col_joueur - 1, ligne_joueur] == 2
-                || Grille_Labyrinthe[col_joueur - 1, ligne_joueur] == 3 || Grille_Labyrinthe[col_joueur - 1, ligne_joueur] == 12)
+                || Grille_Labyrinthe[col_joueur - 1, ligne_joueur] == 3 || Grille_Labyrinthe[col_joueur - 1, ligne_joueur] == 12
+                || Grille_Labyrinthe[col_joueur - 1, ligne_joueur] == 99)
             {
                 Decalage_X -= Vitesse_X;
 
@@ -301,7 +338,8 @@ namespace JEUX_LABYRINTHE
         static void Deplacer_Haut()
         {
             if (Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 0 || Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 2
-                || Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 3 || Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 12)
+                || Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 3
+                || Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 99)
             {
                 Decalage_Y+= Vitesse_Y;
 
@@ -318,7 +356,8 @@ namespace JEUX_LABYRINTHE
         static void Deplacer_Bas()
         {
             if (Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 0 || Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 2
-                || Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 3 || Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 12)
+                || Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 3
+                || Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 99)
             {
                 Decalage_Y -= Vitesse_Y;
 
@@ -448,8 +487,7 @@ namespace JEUX_LABYRINTHE
             if (id_texture_perso1 == id_texture_perso1V2 || id_texture_perso1 == id_texture_perso2)
             {  
 
-
-                OUTILS.Affiche_Sprite(id_texture_tire2, X+1, Y, 0, 1, 1);
+                    OUTILS.Affiche_Sprite(id_texture_tire2, X + 1, Y, 0, 1, 1);
 
                if (Grille_Labyrinthe[col_joueur+1, ligne_joueur] == 10)
                {
@@ -460,8 +498,9 @@ namespace JEUX_LABYRINTHE
             if (id_texture_perso1 == id_texture_perso1_Inversé || id_texture_perso1 ==  id_texture_perso2_Inversé)
             {
 
-                OUTILS.Affiche_Sprite(id_texture_tire2_Inversé, X-1,Y, 0, 1, 1);
+                    OUTILS.Affiche_Sprite(id_texture_tire2, X - 1, Y, 0, 1, 1);
 
+            
                 if (Grille_Labyrinthe[col_joueur - 1, ligne_joueur] == 9)
                 {
                     Grille_Labyrinthe[col_joueur - 1, ligne_joueur] = 12;
@@ -474,16 +513,22 @@ namespace JEUX_LABYRINTHE
         static void Generer_Enemie_Aleatoire()
         {
 
-            for (int compteur = 0; compteur < 10; compteur++)
+            for (int compteur = 0; compteur < 15; compteur++)
             {
-                if (compteur == 9)
+                if (compteur == 14)
                 {
                     do
                     {
 
                         col_enemie_random = Generateur.Next() % 29;
                         ligne_enemie_random = Generateur.Next() % 19;
-                    } while (Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] != 0 || ligne_enemie_random != ligne_Cible);
+                    } while (Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] != 0 || ligne_enemie_random != ligne_Cible
+                    || Grille_Labyrinthe[col_enemie_random + 1, ligne_enemie_random] == 1 
+                    || Grille_Labyrinthe[col_enemie_random + 1, ligne_enemie_random] == 11
+                    || Grille_Labyrinthe[col_enemie_random - 1, ligne_enemie_random] == 1
+                    || Grille_Labyrinthe[col_enemie_random - 1, ligne_enemie_random] == 11
+                    || Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] == 99);
+
                     Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] = 9;
                 }
                 else
@@ -493,15 +538,21 @@ namespace JEUX_LABYRINTHE
 
                         col_enemie_random = Generateur.Next() % 29;
                         ligne_enemie_random = Generateur.Next() % 19;
-                    } while (Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] != 0);
+                    } while (Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] != 0
+                    || Grille_Labyrinthe[col_enemie_random + 1, ligne_enemie_random] == 1
+                    || Grille_Labyrinthe[col_enemie_random + 1, ligne_enemie_random] == 11
+                    || Grille_Labyrinthe[col_enemie_random - 1, ligne_enemie_random] == 1
+                    || Grille_Labyrinthe[col_enemie_random - 1, ligne_enemie_random] == 11
+                    || Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] == 99);
+
                     Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] = 9;
                 }
 
 
             }
-            Console.WriteLine();
 
         }
+
 
 
 
@@ -638,14 +689,174 @@ namespace JEUX_LABYRINTHE
 
             }
         }
+        static int compteur;
+        static void Tire_Enemie()
+        {
+
+            if (Grille_Labyrinthe[col_joueur + 3, ligne_joueur] == 10 )
+            
+            {
+                Chrono_Tire.Start();
+                if (Chrono_Tire.ElapsedMilliseconds >= 500)
+                {
+                    Grille_Labyrinthe[col_joueur + 2, ligne_joueur] = 14;
+
+                    
+                }
+
+                if (Chrono_Tire.ElapsedMilliseconds >= 1000)
+                {
+                    Grille_Labyrinthe[col_joueur + 1, ligne_joueur] = 14;
+                }
+
+                if (Chrono_Tire.ElapsedMilliseconds >= 1500)
+                {
+                    Grille_Labyrinthe[col_joueur , ligne_joueur] = 13;
+                }
+
+
+
+            }
+
+            if (Grille_Labyrinthe[col_joueur + 2, ligne_joueur] == 10)
+
+            {
+                Chrono_Tire.Start();
+                if (Chrono_Tire.ElapsedMilliseconds >= 500)
+                {
+                    Grille_Labyrinthe[col_joueur + 1, ligne_joueur] = 14;
+
+
+                }
+
+                if (Chrono_Tire.ElapsedMilliseconds >= 1000)
+                {
+                    Grille_Labyrinthe[col_joueur, ligne_joueur] = 13;
+                }
+
+
+            }
+
+            if (Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 10)
+
+            {
+                Chrono_Tire.Start();
+                if (Chrono_Tire.ElapsedMilliseconds >= 500)
+                {
+                    Grille_Labyrinthe[col_joueur, ligne_joueur] = 13;
+
+
+                }
+
+
+            }
+
+
+
+
+
+            if (Grille_Labyrinthe[col_joueur - 3, ligne_joueur] == 9)
+
+            {
+                Chrono_Tire.Start();
+                if (Chrono_Tire.ElapsedMilliseconds >= 500)
+                {
+                    Grille_Labyrinthe[col_joueur - 2, ligne_joueur] = 14;
+
+
+                }
+
+                if (Chrono_Tire.ElapsedMilliseconds >= 1000)
+                {
+                    Grille_Labyrinthe[col_joueur - 1, ligne_joueur] = 14;
+                }
+
+                if (Chrono_Tire.ElapsedMilliseconds >= 1500)
+                {
+                    Grille_Labyrinthe[col_joueur, ligne_joueur] = 13;
+                }
+
+
+
+            }
+
+            if (Grille_Labyrinthe[col_joueur - 2, ligne_joueur] == 9)
+
+            {
+                Chrono_Tire.Start();
+                if (Chrono_Tire.ElapsedMilliseconds >= 500)
+                {
+                    Grille_Labyrinthe[col_joueur - 1, ligne_joueur] = 14;
+
+
+                }
+
+                if (Chrono_Tire.ElapsedMilliseconds >= 1000)
+                {
+                    Grille_Labyrinthe[col_joueur, ligne_joueur] = 13;
+                }
+
+
+            }
+
+            if (Grille_Labyrinthe[col_joueur - 1, ligne_joueur] == 9)
+
+            {
+                Chrono_Tire.Start();
+                if (Chrono_Tire.ElapsedMilliseconds >= 500)
+                {
+                    Grille_Labyrinthe[col_joueur, ligne_joueur] = 13;
+
+
+                }
+
+
+            }
+
+
+
+
+
+            if (Grille_Labyrinthe[col_joueur, ligne_joueur] == 13 )
+            {
+                Chrono_Tire.Stop();
+                Chrono_Tire.Reset();
+
+                col_joueur = col_depart_random;
+                ligne_joueur = ligne_depart_random;
+
+            }
+
+            if (Grille_Labyrinthe[col_joueur + 3, ligne_joueur] != 10 && Grille_Labyrinthe[col_joueur + 2, ligne_joueur] != 10
+                && Grille_Labyrinthe[col_joueur + 1, ligne_joueur] != 10
+                && Grille_Labyrinthe[col_joueur - 3, ligne_joueur] != 9 && Grille_Labyrinthe[col_joueur - 2, ligne_joueur] != 9
+                && Grille_Labyrinthe[col_joueur - 1, ligne_joueur] != 9)
+            {
+                for (int ligne = 0; ligne < Grille_Labyrinthe.GetLength(1); ligne++)
+                {
+                    for (int col = 0; col < Grille_Labyrinthe.GetLength(0); col++)
+                    {
+                        if (Grille_Labyrinthe[col, ligne] == 14 || Grille_Labyrinthe[col, ligne] == 13)
+                        {
+                            Grille_Labyrinthe[col, ligne] = 0;
+                        }
+                    }
+                }
+                Chrono_Tire.Stop();
+                Chrono_Tire.Reset();
+            }
+
+
+
+        }
 
         static void Initialisation_Animation()
         {
             Charger_Texture();
             Creation_Grille();
             Generer_Position_Depart_Random();
-            Generer_Piece();
             Generer_Enemie_Aleatoire();
+            Generer_Piece();
             col_joueur = col_depart_random;
             ligne_joueur = ligne_depart_random;
 
@@ -665,12 +876,14 @@ namespace JEUX_LABYRINTHE
         // L'écran est d'abord effacé avant l'invocation de cette focntion.
         // Le repère est au centre de l'écran (0,0,0)
         static void Afficher_Ma_Scene()
-        {
+        {   
+            
             GL.Translated(-14.5, 9.5, 0);
             Ajouter_Block();  
             Afficher_Joueur();
             Animation_Piece();
             Retournement_Enemies();
+            Tire_Enemie();
             if (Vers_Droite == true)
             {   
                 Deplacer_Droite();
@@ -763,7 +976,7 @@ namespace JEUX_LABYRINTHE
 
             if (P_Touche == 'A')
             {
-                Afficher_Debug();   
+                Console.WriteLine(Chrono_Tire);
             }
 
             if (P_Touche == 'E' || P_Touche == 'e')
