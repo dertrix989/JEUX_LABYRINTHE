@@ -302,7 +302,7 @@ namespace JEUX_LABYRINTHE
         {   
             
             if (Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 0 || Grille_Labyrinthe[col_joueur + 1, ligne_joueur ] == 2
-                || Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 3
+                || Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 3 || Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 12
                 || Grille_Labyrinthe[col_joueur + 1, ligne_joueur] == 99)
             {             
                 Decalage_X += Vitesse_X;
@@ -338,7 +338,7 @@ namespace JEUX_LABYRINTHE
         static void Deplacer_Haut()
         {
             if (Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 0 || Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 2
-                || Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 3
+                || Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 3 || Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 12
                 || Grille_Labyrinthe[col_joueur, ligne_joueur - 1] == 99)
             {
                 Decalage_Y+= Vitesse_Y;
@@ -356,7 +356,7 @@ namespace JEUX_LABYRINTHE
         static void Deplacer_Bas()
         {
             if (Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 0 || Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 2
-                || Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 3
+                || Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 3 || Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 12
                 || Grille_Labyrinthe[col_joueur, ligne_joueur + 1] == 99)
             {
                 Decalage_Y -= Vitesse_Y;
