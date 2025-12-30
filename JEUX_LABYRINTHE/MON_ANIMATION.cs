@@ -91,8 +91,11 @@ namespace JEUX_LABYRINTHE
         static int ligne_enemie_random;
         static int ligne_Cible;
 
+        static int nb_pieces_restantes = 20;
+
         static Stopwatch Chrono_Tire = new Stopwatch();
 
+        static int[,] Map_Image;
 
 
         static void Charger_Texture()
@@ -126,7 +129,7 @@ namespace JEUX_LABYRINTHE
 
         static void Creation_Grille()
         {
-            int[,]Map_Image = IMAGE.BMP_Vers_Grille(@"CARTE/carte.bmp");
+            Map_Image = IMAGE.BMP_Vers_Grille(@"CARTE/carte.bmp");
 
             Grille_Labyrinthe = new int[Map_Image.GetLength(0), Map_Image.GetLength(1)];
 
@@ -850,6 +853,82 @@ namespace JEUX_LABYRINTHE
 
         }
 
+        static void Score_Joueur()
+        {
+            OUTILS.Affiche_Chaine($"pieces restantes : {nb_pieces_restantes}", 0, 1, 0, 5);
+
+            if (Grille_Labyrinthe[col_joueur, ligne_joueur] == 3)
+            {
+                Grille_Labyrinthe[col_joueur, ligne_joueur] = 0;
+                nb_pieces_restantes--;
+            }
+
+            if (nb_pieces_restantes == 0)
+            {
+                for (int compteur = 0; compteur < 20; compteur++)
+                {
+                    do
+                    {
+                        col_piece_random = Generateur.Next() % 29;
+                        ligne_piece_random = Generateur.Next() % 19;
+                    } while (Grille_Labyrinthe[col_piece_random, ligne_piece_random] != 0);
+                    Grille_Labyrinthe[col_piece_random, ligne_piece_random] = 3;
+
+                }
+                nb_pieces_restantes = 20;
+
+                for (int ligne =0; ligne < Grille_Labyrinthe.GetLength(1);  ligne++)
+                {
+                    for (int col = 0; col < Grille_Labyrinthe.GetLength(0); col++)
+                    {
+                        if (Grille_Labyrinthe[col, ligne] == 9 || Grille_Labyrinthe[col, ligne] == 10
+                            || Grille_Labyrinthe[col, ligne] == 12)
+                        {
+                            Grille_Labyrinthe[col, ligne] = 0;
+                        }
+                    }
+                }
+                for (int compteur = 0; compteur < 15; compteur++)
+                {
+                    if (compteur == 14)
+                    {
+                        do
+                        {
+
+                            col_enemie_random = Generateur.Next() % 29;
+                            ligne_enemie_random = Generateur.Next() % 19;
+                        } while (Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] != 0 || ligne_enemie_random != ligne_Cible
+                        || Grille_Labyrinthe[col_enemie_random + 1, ligne_enemie_random] == 1
+                        || Grille_Labyrinthe[col_enemie_random + 1, ligne_enemie_random] == 11
+                        || Grille_Labyrinthe[col_enemie_random - 1, ligne_enemie_random] == 1
+                        || Grille_Labyrinthe[col_enemie_random - 1, ligne_enemie_random] == 11
+                        || Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] == 99);
+
+                        Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] = 9;
+                    }
+                    else
+                    {
+                        do
+                        {
+
+                            col_enemie_random = Generateur.Next() % 29;
+                            ligne_enemie_random = Generateur.Next() % 19;
+                        } while (Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] != 0
+                        || Grille_Labyrinthe[col_enemie_random + 1, ligne_enemie_random] == 1
+                        || Grille_Labyrinthe[col_enemie_random + 1, ligne_enemie_random] == 11
+                        || Grille_Labyrinthe[col_enemie_random - 1, ligne_enemie_random] == 1
+                        || Grille_Labyrinthe[col_enemie_random - 1, ligne_enemie_random] == 11
+                        || Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] == 99);
+
+                        Grille_Labyrinthe[col_enemie_random, ligne_enemie_random] = 9;
+                    }
+
+
+                }
+
+
+            }
+        }
         static void Initialisation_Animation()
         {
             Charger_Texture();
@@ -884,6 +963,7 @@ namespace JEUX_LABYRINTHE
             Animation_Piece();
             Retournement_Enemies();
             Tire_Enemie();
+            Score_Joueur();
             if (Vers_Droite == true)
             {   
                 Deplacer_Droite();
@@ -972,7 +1052,7 @@ namespace JEUX_LABYRINTHE
         {
 
             if (P_Touche == 27) FG.LeaveMainLoop(); // 27 est le code de la touche "Echap"
-             
+            
 
             if (P_Touche == 'A')
             {
